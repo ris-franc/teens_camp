@@ -1,24 +1,29 @@
 // Teen Camp 2026 Management System - Interactive Client Scripts
 
 (function () {
-    // 1. Theme Management (Dark / Light)
+    // 1. Theme Management (Dark mode enforced by default; set FORCE_DARK_MODE = false to re-enable toggling)
     const THEME_KEY = 'teens_camp_theme';
+    const FORCE_DARK_MODE = true;
 
     function initTheme() {
-        const savedTheme = localStorage.getItem(THEME_KEY) || 
-            (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (FORCE_DARK_MODE) {
+            applyTheme('dark');
+            return;
+        }
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
         applyTheme(savedTheme);
     }
 
     function applyTheme(theme) {
-        document.documentElement.setAttribute('data-bs-theme', theme);
-        localStorage.setItem(THEME_KEY, theme);
+        const effectiveTheme = FORCE_DARK_MODE ? 'dark' : theme;
+        document.documentElement.setAttribute('data-bs-theme', effectiveTheme);
+        localStorage.setItem(THEME_KEY, effectiveTheme);
         
         // Update all theme switch icons
         document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
             const icon = btn.querySelector('i');
             if (icon) {
-                if (theme === 'dark') {
+                if (effectiveTheme === 'dark') {
                     icon.className = 'bi bi-sun-fill text-warning';
                 } else {
                     icon.className = 'bi bi-moon-stars-fill text-dark';
@@ -28,7 +33,11 @@
     }
 
     window.toggleCampTheme = function () {
-        const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+        if (FORCE_DARK_MODE) {
+            applyTheme('dark');
+            return;
+        }
+        const current = document.documentElement.getAttribute('data-bs-theme') || 'dark';
         const next = current === 'dark' ? 'light' : 'dark';
         applyTheme(next);
     };

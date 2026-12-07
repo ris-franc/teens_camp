@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -193,10 +193,11 @@
                         </div>
                     </div>
 
-                    <!-- Theme Toggle Button (Tablet/Desktop) -->
+                    {{-- Theme Toggle Button (disabled while dark mode is enforced)
                     <button class="btn btn-outline-secondary btn-sm theme-toggle-btn rounded-circle p-1 d-none d-sm-inline-flex" onclick="window.toggleCampTheme()" title="Toggle Dark/Light Mode" style="width: 34px; height: 34px; align-items: center; justify-content: center;">
-                        <i class="bi bi-moon-stars-fill"></i>
+                        <i class="bi bi-sun-fill text-warning"></i>
                     </button>
+                    --}}
 
                     <!-- Staff Profile Dropdown -->
                     <div class="dropdown">
@@ -224,11 +225,13 @@
                                     <i class="bi bi-person-gear me-2 text-danger"></i> Profile &amp; PIN
                                 </a>
                             </li>
+                            {{-- Theme toggle hidden while dark mode is enforced
                             <li class="d-sm-none">
                                 <a class="dropdown-item" href="#" onclick="window.toggleCampTheme(); return false;">
                                     <i class="bi bi-moon-stars-fill me-2 text-warning"></i> Toggle Theme
                                 </a>
                             </li>
+                            --}}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-danger" href="{{ route('backoffice.logout') }}">
@@ -418,9 +421,11 @@
                             <span class="badge bg-secondary text-uppercase" style="font-size: 9px;">{{ str_replace('_', ' ', $staff->role) }}</span>
                         </div>
                     </div>
+                    {{-- Theme toggle hidden while dark mode is enforced
                     <button class="btn btn-outline-secondary btn-sm rounded-circle p-1" onclick="window.toggleCampTheme()" title="Toggle Theme" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;">
                         <i class="bi bi-moon-stars-fill"></i>
                     </button>
+                    --}}
                 </div>
 
                 @if($currentSeason)
@@ -685,7 +690,7 @@
         }
     </script>
     <!-- Local Camp JS -->
-    <script src="{{ asset('js/camp-theme.js') }}"></script>
+    <script src="{{ asset('js/camp-theme.js') }}?v=dark1"></script>
 
     @if($currentSeason)
         <script>

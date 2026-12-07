@@ -455,7 +455,7 @@ function addCoreValueRow(containerId) {
     if (!container) return;
     const index = container.querySelectorAll('.value-row').length + Date.now();
     const row = document.createElement('div');
-    row.className = 'value-row p-3 rounded bg-light border position-relative';
+    row.className = 'value-row p-3 rounded bg-dark border border-secondary border-opacity-50 position-relative';
     row.innerHTML = `
         <div class="row g-2 align-items-start">
             <div class="col-md-3">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -207,12 +207,13 @@
                         </li>
                     @endauth
 
-                    <!-- Theme Toggle Button -->
+                    {{-- Theme Toggle Button (disabled while dark mode is enforced)
                     <li class="nav-item ms-2">
                         <button class="btn btn-outline-secondary btn-sm theme-toggle-btn rounded-circle p-1" onclick="window.toggleCampTheme()" title="Toggle Dark/Light Mode" style="width: 32px; height: 32px;">
-                            <i class="bi bi-moon-stars-fill"></i>
+                            <i class="bi bi-sun-fill text-warning"></i>
                         </button>
                     </li>
+                    --}}
                 </ul>
             </div>
         </div>
@@ -405,7 +406,7 @@
         }
     </script>
     <!-- Local Camp JS -->
-    <script src="{{ asset('js/camp-theme.js') }}"></script>
+    <script src="{{ asset('js/camp-theme.js') }}?v=dark1"></script>
 
 
 
