@@ -44,9 +44,9 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Downloadable Document (Optional)</label>
-                        <input type="file" class="form-control" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+                        <input type="file" class="form-control" name="attachment">
                         <div class="form-text small">
-                            Attach a PDF/Word form or consent sheet that parents &amp; teens can download, fill out, and upload back via a File Upload field.
+                            Attach any file (up to 100MB) that parents &amp; teens can download, fill out, and upload back.
                         </div>
                     </div>
 

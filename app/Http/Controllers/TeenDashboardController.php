@@ -118,7 +118,7 @@ class TeenDashboardController extends Controller
         $fileRules = [];
         foreach ($form->fields as $field) {
             if ($field->field_type === 'file_upload') {
-                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
+                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'max:102400'];
             }
         }
         if (!empty($fileRules)) {

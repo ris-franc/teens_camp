@@ -68,9 +68,9 @@
                                 </label>
                             </div>
                         @endif
-                        <input type="file" class="form-control form-control-sm" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+                        <input type="file" class="form-control form-control-sm" name="attachment">
                         <div class="form-text small">
-                            Parents &amp; teens can download this file, fill it out, and upload it back using a File Upload field.
+                            Any file type up to 100MB. Parents &amp; teens can download this file, fill it out, and upload it back.
                         </div>
                     </div>
 

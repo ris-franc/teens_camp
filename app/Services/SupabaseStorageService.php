@@ -69,8 +69,8 @@ class SupabaseStorageService
                     'Content-Type' => $mimeType ?: 'image/jpeg',
                     'x-upsert' => 'true',
                 ])
-                ->withBody($body, $mimeType ?: 'image/jpeg')
-                ->timeout(15)
+                ->withBody($body, $mimeType ?: 'application/octet-stream')
+                ->timeout(60)
                 ->post("{$supabaseUrl}/storage/v1/object/{$bucket}/{$cleanPath}");
 
                 if ($response->successful()) {
