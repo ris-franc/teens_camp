@@ -13,7 +13,7 @@
             <div class="modal-header border-bottom border-secondary border-opacity-25 px-4 py-3 flex-shrink-0" style="background:#141418;">
                 <div class="d-flex align-items-center gap-3">
                     @if($teen->avatar)
-                        <img src="{{ asset('storage/' . $teen->avatar) }}" class="rounded-circle border border-danger" width="46" height="46" alt="Avatar">
+                        <img src="{{ $teen->avatar_url }}" class="rounded-circle border border-danger" width="46" height="46" alt="Avatar">
                     @else
                         <span class="rounded-circle text-white d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                               style="width:46px;height:46px;font-size:18px;background:#B91C1C;">

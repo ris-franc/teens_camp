@@ -61,7 +61,7 @@
                             <span class="text-end text-white fw-medium text-break">
                                 @if($v)
                                     @if($v->file_path)
-                                        <a href="{{ asset('storage/' . $v->file_path) }}" target="_blank" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 11px;">
+                                        <a href="{{ \App\Services\SupabaseStorageService::getUrl($v->file_path) }}" target="_blank" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 11px;">
                                             <i class="bi bi-file-earmark-arrow-down me-1"></i> {{ Str::limit($v->value, 18) }}
                                         </a>
                                     @else
@@ -139,7 +139,7 @@
                                 <td class="small">
                                     @if($v)
                                         @if($v->file_path)
-                                            <a href="{{ asset('storage/' . $v->file_path) }}" target="_blank" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 11px;">
+                                            <a href="{{ \App\Services\SupabaseStorageService::getUrl($v->file_path) }}" target="_blank" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 11px;">
                                                 <i class="bi bi-file-earmark-arrow-down me-1"></i> {{ Str::limit($v->value, 20) }}
                                             </a>
                                         @else

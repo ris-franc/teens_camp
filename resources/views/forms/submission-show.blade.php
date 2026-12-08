@@ -105,7 +105,7 @@
                             <div class="fs-6 text-white fw-semibold mt-1">
                                 @if($field->field_type === 'file_upload')
                                     @if($val && $val->file_path)
-                                        <a href="{{ asset('storage/' . $val->file_path) }}" target="_blank" class="btn btn-sm btn-outline-danger py-1 px-3 d-inline-flex align-items-center gap-1">
+                                        <a href="{{ \App\Services\SupabaseStorageService::getUrl($val->file_path) }}" target="_blank" class="btn btn-sm btn-outline-danger py-1 px-3 d-inline-flex align-items-center gap-1">
                                             <i class="bi bi-file-earmark-arrow-down-fill"></i> Download Attached Document ({{ $val->value }})
                                         </a>
                                     @else

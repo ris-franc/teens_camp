@@ -32,7 +32,7 @@
                                 Download <strong class="text-white">{{ $form->attachment_name ?: 'this document' }}</strong>, fill it out, and upload it back in the form below.
                             </div>
                         </div>
-                        <a href="{{ asset('storage/' . $form->attachment_path) }}" download="{{ $form->attachment_name ?: 'form-document' }}" target="_blank" class="btn btn-info text-dark fw-bold btn-sm text-nowrap">
+                        <a href="{{ \App\Services\SupabaseStorageService::getUrl($form->attachment_path) }}" download="{{ $form->attachment_name ?: 'form-document' }}" target="_blank" class="btn btn-info text-dark fw-bold btn-sm text-nowrap">
                             <i class="bi bi-download me-1"></i> Download File
                         </a>
                     </div>

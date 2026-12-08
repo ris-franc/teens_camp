@@ -57,7 +57,7 @@
                         </label>
                         @if($form->attachment_path)
                             <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded bg-dark border border-secondary mb-2">
-                                <a href="{{ asset('storage/' . $form->attachment_path) }}" target="_blank" class="text-info small text-truncate text-decoration-none">
+                                <a href="{{ \App\Services\SupabaseStorageService::getUrl($form->attachment_path) }}" target="_blank" class="text-info small text-truncate text-decoration-none">
                                     <i class="bi bi-file-earmark-arrow-down me-1"></i> {{ $form->attachment_name ?: 'Attached Document' }}
                                 </a>
                             </div>
