@@ -95,16 +95,6 @@ class TeenDashboardController extends Controller
 
         $form->load('fields');
 
-        $fileRules = [];
-        foreach ($form->fields as $field) {
-            if ($field->field_type === 'file_upload') {
-                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
-            }
-        }
-        if (!empty($fileRules)) {
-            $request->validate($fileRules);
-        }
-
         $submission = FormSubmission::where('form_id', $form->id)
             ->where('user_id', $user->id)
             ->with('values')

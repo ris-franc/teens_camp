@@ -304,16 +304,6 @@ class ParentDashboardController extends Controller
 
         $form->load('fields');
 
-        $fileRules = [];
-        foreach ($form->fields as $field) {
-            if ($field->field_type === 'file_upload') {
-                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
-            }
-        }
-        if (!empty($fileRules)) {
-            $request->validate($fileRules);
-        }
-
         $teens = $parent->teens()->whereHas('registrations', function ($q) use ($season) {
             $q->where('camp_season_id', $season->id);
         })->get();
