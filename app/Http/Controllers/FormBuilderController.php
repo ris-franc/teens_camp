@@ -229,71 +229,21 @@ class FormBuilderController extends Controller
     }
 
     /**
-     * Export form answers as an Excel-compatible UTF-8 CSV sheet.
+     * Export form answers as a styled .xlsx Excel workbook.
      */
-    public function exportExcel(Form $form)
+    public function exportExcel(Form $form, \App\Services\FormExcelExportService $excelService)
     {
-        $form->load(['fields', 'submissions.user', 'submissions.teen', 'submissions.values']);
-
         $slug = \Illuminate\Support\Str::slug($form->title) ?: 'form-answers';
-        $filename = "{$slug}-answers-" . date('Y-m-d') . '.csv';
+        $filename = "{$slug}-answers-" . date('Y-m-d') . '.xlsx';
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
+        $generatedBy = Auth::guard('staff')->user()->name ?? 'System Administrator';
+        $generatedAt = now()->format('M d, Y • h:i A');
 
-        return response()->stream(function () use ($form) {
-            $out = fopen('php://output', 'w');
-            // UTF-8 BOM for Microsoft Excel compatibility
-            fwrite($out, "\xEF\xBB\xBF");
+        $tmpFile = $excelService->generate($form, $generatedBy, $generatedAt);
 
-            $headerRow = ['#', 'Participant Name', 'Participant Email', 'Role', 'Camper Name', 'Status'];
-            foreach ($form->fields as $field) {
-                $headerRow[] = $field->label;
-            }
-            $headerRow[] = 'Submitted At';
-            $headerRow[] = 'Parent Feedback';
-            $headerRow[] = 'Admin Feedback';
-            fputcsv($out, $headerRow);
-
-            foreach ($form->submissions as $idx => $sub) {
-                $vals = $sub->values->keyBy('form_field_id');
-                $row = [
-                    $idx + 1,
-                    $sub->user?->name ?? 'N/A',
-                    $sub->user?->email ?? '',
-                    ucfirst($sub->user?->role ?? ''),
-                    $sub->teen?->name ?? ($sub->user?->isTeen() ? $sub->user->name : 'N/A'),
-                    ucfirst(str_replace('_', ' ', $sub->status)),
-                ];
-
-                foreach ($form->fields as $field) {
-                    $v = $vals->get($field->id);
-                    if (!$v) {
-                        $row[] = '';
-                    } elseif ($v->file_path) {
-                        $url = \App\Services\SupabaseStorageService::getUrl($v->file_path);
-                        $row[] = ($v->value ?: 'Uploaded File') . " ({$url})";
-                    } else {
-                        $raw = $v->value;
-                        if (is_string($raw) && str_starts_with(trim($raw), '[')) {
-                            $decoded = json_decode($raw, true);
-                            $row[] = is_array($decoded) ? implode(', ', $decoded) : $raw;
-                        } else {
-                            $row[] = $raw;
-                        }
-                    }
-                }
-
-                $row[] = $sub->submitted_at ? $sub->submitted_at->format('Y-m-d H:i') : $sub->updated_at->format('Y-m-d H:i');
-                $row[] = $sub->parent_feedback ?? '';
-                $row[] = $sub->admin_feedback ?? '';
-                fputcsv($out, $row);
-            }
-
-            fclose($out);
-        }, 200, $headers);
+        return response()->download($tmpFile, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     /**

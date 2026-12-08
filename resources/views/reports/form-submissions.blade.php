@@ -75,7 +75,7 @@
         </a>
         <div class="d-flex gap-2">
             <a href="{{ route('backoffice.forms.export.excel', $form) }}" class="btn btn-success btn-sm px-3 fw-bold shadow-sm">
-                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Download Excel (.csv)
+                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Download Excel (.xlsx)
             </a>
             <button onclick="window.print()" class="btn btn-danger btn-sm px-4 fw-bold shadow-sm">
                 <i class="bi bi-printer-fill me-1"></i> Print / Save as PDF
