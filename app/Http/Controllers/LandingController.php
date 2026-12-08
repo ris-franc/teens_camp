@@ -36,4 +36,15 @@ class LandingController extends Controller
             'kittyDisbursed' => $kittyDisbursed,
         ]);
     }
+
+    public function storageFallback(string $path)
+    {
+        $cleanPath = ltrim($path, '/');
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
+            return \Illuminate\Support\Facades\Storage::disk('public')->response($cleanPath);
+        }
+        $supabaseUrl = rtrim(config('services.supabase.url', 'https://mhrcuhiocqkpfljyddyo.supabase.co'), '/');
+        $bucket = config('services.supabase.bucket', 'camp-media');
+        return redirect("{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$cleanPath}");
+    }
 }

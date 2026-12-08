@@ -49,6 +49,12 @@ class MpesaController extends Controller
         ]);
 
         $user = Auth::guard('web')->user() ?? Auth::guard('staff')->user();
+        if (app()->environment('production') && $this->settings->isMock() && !Auth::guard('staff')->check()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Simulated M-Pesa payments are disabled for public requests in production.',
+            ], 403);
+        }
         $accountType = $request->account_type;
         $amount = (float)$request->amount;
         $phone = $request->phone;

@@ -58,8 +58,18 @@
         </form>
     </div>
 
-    {{-- User Table (Desktop) & Cards (Mobile) --}}
+    {{-- Results Summary Header --}}
     <div class="camp-card p-0 overflow-hidden">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-4 py-3 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-danger rounded-pill">{{ $users->total() }}</span>
+                <span class="text-muted small">total users</span>
+                @if($users->hasPages())
+                    <span class="text-muted small d-none d-sm-inline">&bull; Page {{ $users->currentPage() }} of {{ $users->lastPage() }}</span>
+                @endif
+            </div>
+            <span class="small text-muted">Click <i class="bi bi-pencil-fill text-info"></i> to update names, emails, roles, or PIN reset</span>
+        </div>
         <!-- Desktop Table View -->
         <div class="d-none d-md-block table-responsive">
             <table class="table table-camp align-middle mb-0">
@@ -308,8 +318,13 @@
         </div>
 
         @if($users->hasPages())
-        <div class="px-4 py-3 border-top border-secondary border-opacity-25">
-            {{ $users->links() }}
+        <div class="px-4 py-3 border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <div class="small text-muted">
+                Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} users
+            </div>
+            <div>
+                {{ $users->links() }}
+            </div>
         </div>
         @endif
     </div>

@@ -1132,4 +1132,32 @@ h1, h2, h3, h4, .camp-logo-font, .navbar-brand, .landing-title, .section-title {
     }
 }
 
+/* Dark-Mode Bootstrap 5 Pagination Styling */
+.pagination {
+    --bs-pagination-color: var(--camp-text-primary);
+    --bs-pagination-bg: var(--camp-surface-secondary);
+    --bs-pagination-border-color: var(--camp-border);
+    --bs-pagination-hover-color: #FFFFFF;
+    --bs-pagination-hover-bg: rgba(239, 68, 68, 0.2);
+    --bs-pagination-hover-border-color: var(--camp-red-border);
+    --bs-pagination-focus-color: #FFFFFF;
+    --bs-pagination-focus-bg: rgba(239, 68, 68, 0.25);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--camp-red-border);
+    --bs-pagination-active-color: #FFFFFF;
+    --bs-pagination-active-bg: var(--camp-red);
+    --bs-pagination-active-border-color: var(--camp-red);
+    --bs-pagination-disabled-color: var(--camp-text-muted);
+    --bs-pagination-disabled-bg: var(--camp-surface);
+    --bs-pagination-disabled-border-color: var(--camp-border);
+    gap: 4px;
+    margin-bottom: 0;
+}
+
+.pagination .page-link {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.8rem;
+}
+
 

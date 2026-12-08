@@ -469,6 +469,9 @@
                         <a href="{{ route('backoffice.admin.database') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.database') ? 'active' : '' }}">
                             <i class="bi bi-search text-info"></i> Database Search
                         </a>
+                        <a href="{{ route('backoffice.admin.payments') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.payments') ? 'active' : '' }}">
+                            <i class="bi bi-cash-coin text-success"></i> Payments
+                        </a>
                         <a href="{{ route('backoffice.admin.seasons') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.seasons') ? 'active' : '' }}">
                             <i class="bi bi-calendar-event text-warning"></i> Camp Seasons
                         </a>
@@ -541,6 +544,9 @@
                         </a>
                         <a href="{{ route('backoffice.admin.database') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.database') ? 'active' : '' }}">
                             <i class="bi bi-search"></i> Database Search
+                        </a>
+                        <a href="{{ route('backoffice.admin.payments') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.payments') ? 'active' : '' }}">
+                            <i class="bi bi-cash-coin"></i> Payments
                         </a>
                         <a href="{{ route('backoffice.admin.seasons') }}" class="backoffice-nav-link rounded {{ request()->routeIs('backoffice.admin.seasons') ? 'active' : '' }}">
                             <i class="bi bi-calendar-event"></i> Camp Seasons

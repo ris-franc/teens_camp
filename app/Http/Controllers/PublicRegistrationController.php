@@ -220,20 +220,25 @@ class PublicRegistrationController extends Controller
 
             return [
                 'parent' => $parent,
+                'parentIsNew' => $parentIsNew,
                 'teen' => $teen,
                 'registration' => $registration,
                 'paymentReceipt' => $paymentReceipt,
             ];
         });
 
-        // Automatically log in the parent account
-        Auth::guard('web')->login($parent);
-        $request->session()->regenerate();
+        // Only auto-login newly created parent accounts; existing accounts must sign in with their PIN
+        if ($result['parentIsNew'] || Auth::guard('web')->id() === $parent->id) {
+            Auth::guard('web')->login($parent);
+            $request->session()->regenerate();
 
-        if ($result['paymentReceipt']) {
-            session(['confirmed_receipt_number' => $result['paymentReceipt']->receipt_number]);
+            if ($result['paymentReceipt']) {
+                session(['confirmed_receipt_number' => $result['paymentReceipt']->receipt_number]);
+            }
+
+            return redirect()->route('parent.dashboard')->with('success', "🎉 Welcome, {$parent->name}! {$request->teen_name} is successfully registered for {$season->name}.");
         }
 
-        return redirect()->route('parent.dashboard')->with('success', "🎉 Welcome, {$parent->name}! {$request->teen_name} is successfully registered for {$season->name}.");
+        return redirect()->route('login')->with('success', "Registration recorded for {$request->teen_name}! Please sign in with your PIN to access your Parent Dashboard.");
     }
 }

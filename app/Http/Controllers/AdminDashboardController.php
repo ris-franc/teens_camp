@@ -19,6 +19,12 @@ use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
+    public function switchSeason(CampSeason $season)
+    {
+        session(['admin_selected_season_id' => $season->id]);
+        return back()->with('info', "Viewing {$season->name} ({$season->status})");
+    }
+
     public function index(Request $request)
     {
         $admin = Auth::guard('staff')->user();
@@ -228,7 +234,7 @@ class AdminDashboardController extends Controller
         $season = CampSeason::find(session('admin_selected_season_id')) ?? CampSeason::getActive();
         $allSeasons = CampSeason::orderBy('year', 'desc')->get();
 
-        $query = Registration::with(['teen.parents.teens', 'payments', 'campSeason']);
+        $query = Registration::with(['teen.parents.teens', 'payments.receipt', 'campSeason']);
 
         if ($request->filled('season_id')) {
             $query->where('camp_season_id', $request->season_id);
@@ -287,6 +293,77 @@ class AdminDashboardController extends Controller
             'registrations' => $registrations,
             'filters' => $request->all(),
             'allTeens' => User::where('role', 'teen')->orderBy('name')->get(['id', 'name', 'email']),
+        ]);
+    }
+
+    /**
+     * Dedicated Payments Management Page for Admins.
+     */
+    public function payments(Request $request)
+    {
+        $season = CampSeason::find(session('admin_selected_season_id')) ?? CampSeason::getActive();
+        $allSeasons = CampSeason::orderByDesc('year')->get();
+
+        $selectedSeasonId = $request->filled('season_id') ? $request->season_id : ($season?->id ?? '');
+
+        $query = Payment::with(['registration.teen.parents', 'registration.campSeason', 'parent', 'campSeason']);
+
+        if ($selectedSeasonId !== '' && $selectedSeasonId !== 'all') {
+            $query->where('camp_season_id', $selectedSeasonId);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('reference', 'like', "%{$search}%")
+                  ->orWhere('receipt_number', 'like', "%{$search}%")
+                  ->orWhere('payment_method', 'like', "%{$search}%")
+                  ->orWhereHas('registration.teen', function ($sq) use ($search) {
+                      $sq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('parent', function ($sq) use ($search) {
+                      $sq->where('name', 'like', "%{$search}%")
+                         ->orWhere('phone', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $payments = $query->latest('id')->paginate(20)->withQueryString();
+
+        // Season metrics
+        $statsQuery = Payment::query();
+        if ($selectedSeasonId !== '' && $selectedSeasonId !== 'all') {
+            $statsQuery->where('camp_season_id', $selectedSeasonId);
+        }
+        $totalCompleted = (clone $statsQuery)->where('status', 'completed')->sum('amount');
+        $totalPending = (clone $statsQuery)->where('status', 'pending')->sum('amount');
+        $pendingCount = (clone $statsQuery)->where('status', 'pending')->count();
+        $completedCount = (clone $statsQuery)->where('status', 'completed')->count();
+
+        $registrationsForSelect = Registration::with(['teen', 'campSeason'])
+            ->when($selectedSeasonId !== '' && $selectedSeasonId !== 'all', fn($q) => $q->where('camp_season_id', $selectedSeasonId))
+            ->where('status', '!=', 'withdrawn')
+            ->latest('id')
+            ->get();
+
+        return view('backoffice.admin.payments', [
+            'season' => $season,
+            'allSeasons' => $allSeasons,
+            'selectedSeasonId' => $selectedSeasonId,
+            'payments' => $payments,
+            'filters' => $request->all(),
+            'stats' => [
+                'totalCompleted' => $totalCompleted,
+                'totalPending' => $totalPending,
+                'pendingCount' => $pendingCount,
+                'completedCount' => $completedCount,
+            ],
+            'registrationsForSelect' => $registrationsForSelect,
         ]);
     }
 
@@ -763,6 +840,14 @@ class AdminDashboardController extends Controller
     {
         $admin = Auth::guard('staff')->user();
 
+        $parent = $user->parents()->first();
+        $sharedAccount = $parent && $parent->id === $user->id;
+
+        $parentEmailRules = ['nullable', 'email'];
+        if ($parent && !$sharedAccount) {
+            $parentEmailRules[] = 'unique:users,email,' . $parent->id;
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email,' . $user->id],
@@ -771,35 +856,56 @@ class AdminDashboardController extends Controller
             'date_of_birth' => ['nullable', 'date'],
             'address' => ['nullable', 'string', 'max:500'],
             'parent_name' => ['nullable', 'string', 'max:255'],
-            'parent_email' => ['nullable', 'email'],
+            'parent_email' => $parentEmailRules,
             'parent_phone' => ['nullable', 'string', 'max:50'],
             'parent_relationship' => ['nullable', 'string', 'max:50'],
             'add_sibling_id' => ['nullable', 'exists:users,id'],
         ]);
 
-        $user->update([
+        $teenUpdateData = [
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
             'gender' => $request->gender,
             'date_of_birth' => $request->date_of_birth,
             'address' => $request->address,
-        ]);
+        ];
+        if ($sharedAccount && $request->filled('parent_email') && strcasecmp($request->parent_email, $request->email) !== 0) {
+            $teenUpdateData['role'] = 'teen';
+        }
+        $user->update($teenUpdateData);
 
         $relationship = $request->parent_relationship ?: 'Parent';
 
         if ($request->filled('parent_name') || $request->filled('parent_email') || $request->filled('parent_phone')) {
-            $parent = $user->parents()->first();
-
-            if ($parent) {
+            if ($sharedAccount) {
+                if ($request->filled('parent_email') && strcasecmp($request->parent_email, $request->email) !== 0) {
+                    $user->parents()->detach($user->id);
+                    $parent = User::where('email', $request->parent_email)->first();
+                    if (!$parent) {
+                        $parent = User::create([
+                            'name' => $request->parent_name ?: 'Parent / Guardian',
+                            'email' => $request->parent_email,
+                            'phone' => $request->parent_phone,
+                            'role' => 'parent',
+                            'pin' => Hash::make('0000'),
+                            'pin_reset_required' => true,
+                        ]);
+                    } else {
+                        if ($request->filled('parent_name')) $parent->name = $request->parent_name;
+                        if ($request->filled('parent_phone')) $parent->phone = $request->parent_phone;
+                        $parent->save();
+                    }
+                    $user->parents()->syncWithoutDetaching([
+                        $parent->id => ['relationship' => $relationship]
+                    ]);
+                }
+            } elseif ($parent) {
                 $parentUpdate = [];
                 if ($request->filled('parent_name')) $parentUpdate['name'] = $request->parent_name;
                 if ($request->filled('parent_phone')) $parentUpdate['phone'] = $request->parent_phone;
                 if ($request->filled('parent_email') && $request->parent_email !== $parent->email) {
-                    $existing = User::where('email', $request->parent_email)->where('id', '!=', $parent->id)->first();
-                    if (!$existing) {
-                        $parentUpdate['email'] = $request->parent_email;
-                    }
+                    $parentUpdate['email'] = $request->parent_email;
                 }
                 if (!empty($parentUpdate)) {
                     $parent->update($parentUpdate);

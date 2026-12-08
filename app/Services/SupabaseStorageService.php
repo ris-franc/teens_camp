@@ -55,7 +55,11 @@ class SupabaseStorageService
             Log::warning("Local storage save failed for {$cleanPath}: " . $e->getMessage());
         }
 
-        // 2. Upload directly to Supabase Storage
+        // 2. Upload directly to Supabase Storage (skip external HTTP in automated tests)
+        if (app()->environment('testing')) {
+            return $cleanPath;
+        }
+
         $supabaseUrl = rtrim(config('services.supabase.url', 'https://mhrcuhiocqkpfljyddyo.supabase.co'), '/');
         $supabaseKey = config('services.supabase.key', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ocmN1aGlvY3FrcGZsanlkZHlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2NzkyMjYsImV4cCI6MjEwNTI1NTIyNn0.2YGMK3sC9JgrOdelJhFdxng-gwYPjTI8k1Gd9mUHv3s');
         $bucket = config('services.supabase.bucket', 'camp-media');

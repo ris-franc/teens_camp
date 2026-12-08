@@ -304,6 +304,16 @@ class ParentDashboardController extends Controller
 
         $form->load('fields');
 
+        $fileRules = [];
+        foreach ($form->fields as $field) {
+            if ($field->field_type === 'file_upload') {
+                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
+            }
+        }
+        if (!empty($fileRules)) {
+            $request->validate($fileRules);
+        }
+
         $teens = $parent->teens()->whereHas('registrations', function ($q) use ($season) {
             $q->where('camp_season_id', $season->id);
         })->get();
@@ -343,6 +353,16 @@ class ParentDashboardController extends Controller
 
         $form->load('fields');
 
+        $fileRules = [];
+        foreach ($form->fields as $field) {
+            if ($field->field_type === 'file_upload') {
+                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
+            }
+        }
+        if (!empty($fileRules)) {
+            $request->validate($fileRules);
+        }
+
         $teenId = $request->filled('teen_id') ? $request->teen_id : null;
         if ($teenId && !$parent->teens()->where('users.id', $teenId)->exists()) {
             abort(403, 'Unauthorized child selection.');
@@ -371,9 +391,12 @@ class ParentDashboardController extends Controller
 
             if ($field->field_type === 'file_upload') {
                 if ($request->hasFile("field_{$field->id}")) {
-                    $path = $request->file("field_{$field->id}")->store('form_uploads', 'public');
+                    $file = $request->file("field_{$field->id}");
+                    $ext = $file->getClientOriginalExtension() ?: 'pdf';
+                    $filename = 'sub_' . $submission->id . '_f_' . $field->id . '_' . time() . '.' . $ext;
+                    $path = \App\Services\SupabaseStorageService::upload($file, 'form_uploads/' . $filename);
                     $valRecord->file_path = $path;
-                    $valRecord->value = $request->file("field_{$field->id}")->getClientOriginalName();
+                    $valRecord->value = $file->getClientOriginalName();
                 }
             } elseif ($field->field_type === 'checkbox') {
                 $values = $request->input("field_{$field->id}", []);

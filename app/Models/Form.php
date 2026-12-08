@@ -18,6 +18,8 @@ class Form extends Model
         'target_role',
         'requires_parent_approval',
         'is_published',
+        'attachment_path',
+        'attachment_name',
         'created_by',
     ];
 

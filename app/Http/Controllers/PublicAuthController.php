@@ -10,6 +10,17 @@ use Illuminate\Support\Facades\Storage;
 
 class PublicAuthController extends Controller
 {
+    public function pinRedirect()
+    {
+        if (Auth::guard('staff')->check()) {
+            return redirect()->route('backoffice.profile');
+        }
+        if (Auth::guard('web')->check()) {
+            return redirect()->route('public.profile');
+        }
+        return redirect()->route('login');
+    }
+
     public function showLogin()
     {
         if (Auth::guard('web')->check()) {

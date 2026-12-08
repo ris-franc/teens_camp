@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Storage;
 
 class BackofficeAuthController extends Controller
 {
+    public function pinRedirect()
+    {
+        return redirect()->route('backoffice.profile');
+    }
+
     public function showLogin()
     {
         if (Auth::guard('staff')->check()) {

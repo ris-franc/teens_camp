@@ -95,6 +95,16 @@ class TeenDashboardController extends Controller
 
         $form->load('fields');
 
+        $fileRules = [];
+        foreach ($form->fields as $field) {
+            if ($field->field_type === 'file_upload') {
+                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
+            }
+        }
+        if (!empty($fileRules)) {
+            $request->validate($fileRules);
+        }
+
         $submission = FormSubmission::where('form_id', $form->id)
             ->where('user_id', $user->id)
             ->with('values')
@@ -114,6 +124,16 @@ class TeenDashboardController extends Controller
         $season = CampSeason::getActive();
 
         $form->load('fields');
+
+        $fileRules = [];
+        foreach ($form->fields as $field) {
+            if ($field->field_type === 'file_upload') {
+                $fileRules["field_{$field->id}"] = ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'];
+            }
+        }
+        if (!empty($fileRules)) {
+            $request->validate($fileRules);
+        }
 
         // Check if existing submission was returned or new
         $submission = FormSubmission::firstOrNew([
@@ -144,9 +164,12 @@ class TeenDashboardController extends Controller
 
             if ($field->field_type === 'file_upload') {
                 if ($request->hasFile("field_{$field->id}")) {
-                    $path = $request->file("field_{$field->id}")->store('form_uploads', 'public');
+                    $file = $request->file("field_{$field->id}");
+                    $ext = $file->getClientOriginalExtension() ?: 'pdf';
+                    $filename = 'sub_' . $submission->id . '_f_' . $field->id . '_' . time() . '.' . $ext;
+                    $path = \App\Services\SupabaseStorageService::upload($file, 'form_uploads/' . $filename);
                     $valRecord->file_path = $path;
-                    $valRecord->value = $request->file("field_{$field->id}")->getClientOriginalName();
+                    $valRecord->value = $file->getClientOriginalName();
                 }
             } elseif ($field->field_type === 'checkbox') {
                 $values = $request->input("field_{$field->id}", []);

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\CampSeason;
 use App\Models\Notification;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -25,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::useBootstrapFive();
+
         if (app()->environment('production') || env('APP_ENV') === 'production') {
             URL::forceScheme('https');
         }

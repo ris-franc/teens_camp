@@ -36,6 +36,15 @@
         </div>
     </div>
 
+    @if($parent && $parent->id === $teen->id)
+        <div class="alert alert-warning border-warning d-flex align-items-start gap-2 mb-4">
+            <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 mt-1"></i>
+            <div>
+                <strong>Shared Email / Account Detected:</strong> This camper and parent currently share the same user account (<code>{{ $teen->email }}</code>). Enter distinct <strong>Parent Email</strong> and <strong>Teen Email</strong> addresses below and save to automatically separate them into two accounts.
+            </div>
+        </div>
+    @endif
+
     <div class="row g-4">
         <!-- Main Form Column -->
         <div class="col-lg-8">
@@ -233,17 +242,27 @@
                 </div>
 
                 <h6 class="fw-bold small text-uppercase text-muted mt-4 mb-2">Recorded Payments ({{ $registration->payments->count() }})</h6>
-                <div class="list-group list-group-flush border rounded overflow-hidden">
+                <div class="list-group list-group-flush border rounded overflow-hidden mb-4">
                     @forelse($registration->payments as $pay)
                         <div class="list-group-item bg-dark text-white p-3 border-secondary border-opacity-25">
                             <div class="d-flex align-items-center justify-content-between mb-1">
                                 <strong class="text-success fs-6">KES {{ number_format($pay->amount, 2) }}</strong>
-                                <span class="badge bg-success-subtle text-success small text-uppercase">{{ $pay->status }}</span>
+                                <span class="badge {{ $pay->status === 'completed' ? 'bg-success-subtle text-success' : ($pay->status === 'pending' ? 'bg-warning text-dark' : 'bg-danger-subtle text-danger') }} small text-uppercase">{{ $pay->status }}</span>
                             </div>
-                            <div class="small text-muted d-flex justify-content-between align-items-center">
+                            <div class="small text-muted d-flex justify-content-between align-items-center mb-2">
                                 <span><i class="bi bi-clock me-1"></i> {{ $pay->created_at->format('M d, Y h:i A') }}</span>
                                 <span class="badge bg-secondary font-monospace">{{ $pay->reference }}</span>
                             </div>
+                            <form action="{{ route('backoffice.registration.payments.update', $pay) }}" method="POST" class="d-flex gap-2 align-items-center mt-2">
+                                @csrf
+                                @method('PATCH')
+                                <select name="status" class="form-select form-select-sm bg-black text-white border-secondary">
+                                    @foreach(['completed' => 'Completed', 'pending' => 'Pending', 'failed' => 'Failed', 'refunded' => 'Refunded'] as $stVal => $stLabel)
+                                        <option value="{{ $stVal }}" {{ $pay->status === $stVal ? 'selected' : '' }}>{{ $stLabel }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="btn btn-outline-success btn-sm text-nowrap">Update Status</button>
+                            </form>
                             @if($pay->receipt_number)
                                 <div class="mt-2 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
                                     <span class="small text-muted font-monospace"><i class="bi bi-receipt text-danger me-1"></i> {{ $pay->receipt_number }}</span>
@@ -259,6 +278,42 @@
                         </div>
                     @endforelse
                 </div>
+
+                <h6 class="fw-bold small text-uppercase text-danger mb-2">Record New Payment</h6>
+                <form action="{{ route('backoffice.registration.payments.store', $registration) }}" method="POST" class="p-3 rounded border border-secondary border-opacity-50 bg-dark">
+                    @csrf
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Amount (KES)</label>
+                            <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm" value="{{ $registration->balance_remaining > 0 ? $registration->balance_remaining : '' }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Status</label>
+                            <select name="status" class="form-select form-select-sm" required>
+                                <option value="completed" selected>Completed</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Method</label>
+                            <select name="payment_method" class="form-select form-select-sm" required>
+                                <option value="M-Pesa Paybill">M-Pesa Paybill</option>
+                                <option value="Cash (Admin / Desk)">Cash (Admin / Desk)</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Scholarship / Sponsorship">Scholarship / Sponsorship</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Reference</label>
+                            <input type="text" name="reference" class="form-control form-control-sm" placeholder="Auto if blank">
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-camp-red btn-sm w-100">
+                                <i class="bi bi-plus-circle me-1"></i> Record Payment
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
 
             <!-- PIN & Account Status -->

@@ -37,18 +37,10 @@ Route::post('/mpesa/callback', [\App\Http\Controllers\MpesaController::class, 'd
 
 // 2. Public Authentication (Teens & Parents - Guard: web)
 Route::get('/login', [PublicAuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [PublicAuthController::class, 'login'])->name('public.login.post');
+Route::post('/login', [PublicAuthController::class, 'login'])->middleware('throttle:10,1')->name('public.login.post');
 Route::match(['get', 'post'], '/logout', [PublicAuthController::class, 'logout'])->name('public.logout');
 
-Route::get('/pin', function () {
-    if (\Illuminate\Support\Facades\Auth::guard('staff')->check()) {
-        return redirect()->route('backoffice.profile');
-    }
-    if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
-        return redirect()->route('public.profile');
-    }
-    return redirect()->route('login');
-})->name('pin');
+Route::get('/pin', [PublicAuthController::class, 'pinRedirect'])->name('pin');
 
 Route::middleware('auth:web')->group(function () {
     Route::get('/set-pin', [PublicAuthController::class, 'showPinSetup'])->name('public.pin.setup');
@@ -99,11 +91,9 @@ Route::middleware('auth:web')->group(function () {
 // 3. Private Back-Office (Staff - Guard: staff)
 Route::prefix('backoffice')->name('backoffice.')->group(function () {
     Route::get('/login', [BackofficeAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [BackofficeAuthController::class, 'login'])->name('login.post');
+    Route::post('/login', [BackofficeAuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
     Route::match(['get', 'post'], '/logout', [BackofficeAuthController::class, 'logout'])->name('logout');
-    Route::get('/pin', function () {
-        return redirect()->route('backoffice.profile');
-    })->name('pin');
+    Route::get('/pin', [BackofficeAuthController::class, 'pinRedirect'])->name('pin');
 
     Route::middleware('auth:staff')->group(function () {
         Route::get('/set-pin', [BackofficeAuthController::class, 'showPinSetup'])->name('pin.setup');
@@ -120,13 +110,10 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
             Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
             // Season Switcher for backoffice view
-            Route::get('/switch-season/{season}', function (CampSeason $season) {
-                session(['admin_selected_season_id' => $season->id]);
-                return back()->with('info', "Viewing {$season->name} ({$season->status})");
-            })->name('switch-season');
+            Route::get('/switch-season/{season}', [AdminDashboardController::class, 'switchSeason'])->name('switch-season');
 
             // Downloadable PDF Reports
-            Route::prefix('reports')->name('reports.')->group(function () {
+            Route::middleware('role:admin,pastor,registration')->prefix('reports')->name('reports.')->group(function () {
                 Route::get('/registrations/pdf', [\App\Http\Controllers\ReportController::class, 'registrationsPdf'])->name('registrations.pdf');
                 Route::get('/sales/pdf', [\App\Http\Controllers\ReportController::class, 'salesPdf'])->name('sales.pdf');
                 Route::get('/adopt/pdf', [\App\Http\Controllers\ReportController::class, 'adoptPdf'])->name('adopt.pdf');
@@ -147,7 +134,8 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
                 Route::post('/seasons/{season}', [AdminDashboardController::class, 'updateSeason'])->name('seasons.update');
                 Route::post('/seasons/{season}/toggle-registration', [AdminDashboardController::class, 'toggleRegistration'])->name('seasons.toggle-registration');
 
-                // User & Access
+                // User & Access & Payments
+                Route::get('/payments', [AdminDashboardController::class, 'payments'])->name('payments');
                 Route::get('/users', [AdminDashboardController::class, 'users'])->name('users');
                 Route::post('/users', [AdminDashboardController::class, 'createUser'])->name('users.create');
                 Route::put('/users/{user}', [AdminDashboardController::class, 'updateUser'])->name('users.update');
@@ -191,6 +179,8 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
                 Route::post('/desk/form-config', [RegistrationController::class, 'saveFormConfig'])->name('desk.form-config.save');
                 Route::get('/{registration}/edit', [RegistrationController::class, 'edit'])->name('edit');
                 Route::put('/{registration}', [RegistrationController::class, 'update'])->name('update');
+                Route::post('/{registration}/payments', [RegistrationController::class, 'recordPayment'])->name('payments.store');
+                Route::patch('/payments/{payment}', [RegistrationController::class, 'updatePayment'])->name('payments.update');
                 Route::get('/sign-in', [RegistrationController::class, 'showSignIn'])->name('signin');
                 Route::post('/sign-in/{registration}', [RegistrationController::class, 'checkIn'])->name('signin.checkin');
                 Route::post('/sign-in/{registration}/undo', [RegistrationController::class, 'undoCheckIn'])->name('signin.undo');
@@ -202,6 +192,8 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
                 Route::get('/create', [FormBuilderController::class, 'create'])->name('create');
                 Route::post('/', [FormBuilderController::class, 'store'])->name('store');
                 Route::get('/{form}', [FormBuilderController::class, 'show'])->name('show');
+                Route::get('/{form}/edit', [FormBuilderController::class, 'edit'])->name('edit');
+                Route::put('/{form}', [FormBuilderController::class, 'update'])->name('update');
                 Route::post('/submissions/{submission}/return', [FormBuilderController::class, 'returnSubmission'])->name('submissions.return');
             });
 
@@ -234,13 +226,5 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
 });
 
 // 4. Storage Media Fallback Route (Serves local public storage or redirects seamlessly to Supabase Storage)
-Route::get('/storage/{path}', function (string $path) {
-    $cleanPath = ltrim($path, '/');
-    if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
-        return \Illuminate\Support\Facades\Storage::disk('public')->response($cleanPath);
-    }
-    $supabaseUrl = rtrim(config('services.supabase.url', 'https://mhrcuhiocqkpfljyddyo.supabase.co'), '/');
-    $bucket = config('services.supabase.bucket', 'camp-media');
-    return redirect("{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$cleanPath}");
-})->where('path', '.*')->name('storage.fallback');
+Route::get('/storage/{path}', [LandingController::class, 'storageFallback'])->where('path', '.*')->name('storage.fallback');
 

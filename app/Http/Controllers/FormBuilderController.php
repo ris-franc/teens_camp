@@ -10,6 +10,8 @@ use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class FormBuilderController extends Controller
 {
@@ -46,6 +48,7 @@ class FormBuilderController extends Controller
             'description' => ['nullable', 'string'],
             'target_role' => ['required', 'in:teen,parent,both'],
             'requires_parent_approval' => ['nullable', 'boolean'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
             'fields' => ['required', 'array', 'min:1'],
             'fields.*.label' => ['required', 'string', 'max:255'],
             'fields.*.field_type' => ['required', 'in:text,dropdown,multiple_choice,checkbox,file_upload'],
@@ -54,6 +57,16 @@ class FormBuilderController extends Controller
             'fields.*.help_text' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $attachmentPath = null;
+        $attachmentName = null;
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $ext = $file->getClientOriginalExtension() ?: 'pdf';
+            $filename = 'form_doc_' . time() . '_' . uniqid() . '.' . $ext;
+            $attachmentPath = \App\Services\SupabaseStorageService::upload($file, 'form_attachments/' . $filename);
+            $attachmentName = $file->getClientOriginalName();
+        }
+
         $form = Form::create([
             'camp_season_id' => $season->id,
             'title' => $request->title,
@@ -61,12 +74,14 @@ class FormBuilderController extends Controller
             'target_role' => $request->target_role,
             'requires_parent_approval' => $request->boolean('requires_parent_approval'),
             'is_published' => true,
+            'attachment_path' => $attachmentPath,
+            'attachment_name' => $attachmentName,
             'created_by' => $staff->id,
         ]);
 
         foreach ($request->fields as $idx => $fData) {
             $options = null;
-            if (!empty($fData['options']) && in_array($fData['field_type'], ['dropdown', 'multiple_choice'])) {
+            if (!empty($fData['options']) && in_array($fData['field_type'], ['dropdown', 'multiple_choice', 'checkbox'])) {
                 $options = array_map('trim', explode(',', $fData['options']));
             }
 
@@ -82,6 +97,99 @@ class FormBuilderController extends Controller
         }
 
         return redirect()->route('backoffice.forms.index')->with('success', "Form '{$form->title}' created and assigned to " . ucfirst($form->target_role) . " successfully!");
+    }
+
+    public function edit(Form $form)
+    {
+        $form->load('fields')->loadCount('submissions');
+        return view('backoffice.forms.edit', ['form' => $form]);
+    }
+
+    public function update(Request $request, Form $form)
+    {
+        $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'target_role' => ['required', 'in:teen,parent,both'],
+            'requires_parent_approval' => ['nullable', 'boolean'],
+            'is_published' => ['nullable', 'boolean'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:10240'],
+            'remove_attachment' => ['nullable', 'boolean'],
+            'fields' => ['required', 'array', 'min:1'],
+            'fields.*.id' => ['nullable', 'integer'],
+            'fields.*.label' => ['required', 'string', 'max:255'],
+            'fields.*.field_type' => ['required', 'in:text,dropdown,multiple_choice,checkbox,file_upload'],
+            'fields.*.options' => ['nullable', 'string'],
+            'fields.*.is_required' => ['nullable', 'boolean'],
+            'fields.*.help_text' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($request, $form) {
+            $formData = [
+                'title' => $request->title,
+                'description' => $request->description,
+                'target_role' => $request->target_role,
+                'requires_parent_approval' => $request->boolean('requires_parent_approval'),
+                'is_published' => $request->has('is_published') ? $request->boolean('is_published') : $form->is_published,
+            ];
+
+            if ($request->boolean('remove_attachment') && $form->attachment_path) {
+                \App\Services\SupabaseStorageService::delete($form->attachment_path);
+                $formData['attachment_path'] = null;
+                $formData['attachment_name'] = null;
+            }
+
+            if ($request->hasFile('attachment')) {
+                if ($form->attachment_path) {
+                    \App\Services\SupabaseStorageService::delete($form->attachment_path);
+                }
+                $file = $request->file('attachment');
+                $ext = $file->getClientOriginalExtension() ?: 'pdf';
+                $filename = 'form_doc_' . $form->id . '_' . time() . '.' . $ext;
+                $formData['attachment_path'] = \App\Services\SupabaseStorageService::upload($file, 'form_attachments/' . $filename);
+                $formData['attachment_name'] = $file->getClientOriginalName();
+            }
+
+            $form->update($formData);
+
+            // Preserve existing field IDs so submitted FormSubmissionValue rows stay intact
+            $keptFieldIds = [];
+            foreach ($request->fields as $idx => $fData) {
+                $options = null;
+                if (!empty($fData['options']) && in_array($fData['field_type'], ['dropdown', 'multiple_choice', 'checkbox'])) {
+                    $options = array_values(array_filter(array_map('trim', explode(',', $fData['options'])), fn($v) => $v !== ''));
+                }
+
+                $fieldPayload = [
+                    'label' => $fData['label'],
+                    'field_type' => $fData['field_type'],
+                    'options' => $options,
+                    'is_required' => !empty($fData['is_required']),
+                    'help_text' => $fData['help_text'] ?? null,
+                    'order_index' => $idx,
+                ];
+
+                $existingField = !empty($fData['id'])
+                    ? FormField::where('form_id', $form->id)->where('id', $fData['id'])->first()
+                    : null;
+
+                if ($existingField) {
+                    $existingField->update($fieldPayload);
+                    $keptFieldIds[] = $existingField->id;
+                } else {
+                    $created = FormField::create(array_merge($fieldPayload, ['form_id' => $form->id]));
+                    $keptFieldIds[] = $created->id;
+                }
+            }
+
+            // Delete only fields explicitly removed from the form editor
+            FormField::where('form_id', $form->id)
+                ->whereNotIn('id', $keptFieldIds)
+                ->delete();
+        });
+
+        return redirect()->route('backoffice.forms.index')
+            ->with('success', "✓ Form '{$form->title}' updated! All existing submissions remain submitted and intact.");
     }
 
     public function show(Form $form)

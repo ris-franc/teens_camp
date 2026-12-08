@@ -38,6 +38,15 @@
 
             {{-- Modal Body: Fully scrollable with high visibility --}}
             <div class="modal-body px-4 py-3" style="overflow-y: auto; max-height: calc(90vh - 140px); scrollbar-width: thin; scrollbar-color: #dc3545 #202026;">
+                @if($parent && $parent->id === $teen->id)
+                    <div class="alert alert-warning border-warning bg-warning-subtle text-warning d-flex align-items-start gap-2 mb-3 py-2 px-3 small">
+                        <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0 mt-1"></i>
+                        <div>
+                            <strong>Shared Email / Account Detected:</strong> This camper and parent currently share the same user account (<code>{{ $teen->email }}</code>). Update the <strong>Parent Email</strong> and <strong>Camper Email</strong> to distinct addresses below and save to automatically separate them.
+                        </div>
+                    </div>
+                @endif
+
                 {{-- Quick Summary Pill Bar --}}
                 <div class="row g-2 mb-3">
                     <div class="col-md-4">

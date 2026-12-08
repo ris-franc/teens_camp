@@ -32,6 +32,9 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
                     <span class="badge bg-danger">{{ $f->submissions_count }} submissions</span>
                     <span class="badge bg-secondary">{{ $f->fields_count }} fields</span>
+                    @if($f->attachment_path)
+                        <span class="badge bg-info text-dark"><i class="bi bi-paperclip me-1"></i> Attachment</span>
+                    @endif
                     @if($f->requires_parent_approval)
                         <span class="badge bg-warning text-dark"><i class="bi bi-shield-check me-1"></i> Parent Sign-Off</span>
                     @else
@@ -42,10 +45,16 @@
                     </span>
                 </div>
 
-                <a href="{{ route('backoffice.forms.show', $f) }}" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
-                    <i class="bi bi-eye"></i>
-                    <span>View Submissions ({{ $f->submissions_count }})</span>
-                </a>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('backoffice.forms.edit', $f) }}" class="btn btn-outline-info flex-fill d-flex align-items-center justify-content-center gap-1">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>Edit Form</span>
+                    </a>
+                    <a href="{{ route('backoffice.forms.show', $f) }}" class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center gap-1">
+                        <i class="bi bi-eye"></i>
+                        <span>Submissions ({{ $f->submissions_count }})</span>
+                    </a>
+                </div>
             </div>
         @empty
             <div class="camp-card p-4 text-center text-white-50">
@@ -74,7 +83,14 @@
                     @forelse($forms as $f)
                         <tr>
                             <td>
-                                <div class="fw-bold text-white">{{ $f->title }}</div>
+                                <div class="fw-bold text-white d-flex align-items-center gap-2">
+                                    <span>{{ $f->title }}</span>
+                                    @if($f->attachment_path)
+                                        <span class="badge bg-info text-dark" style="font-size: 10px;" title="Downloadable document attached">
+                                            <i class="bi bi-paperclip me-1"></i> Document
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="small text-muted">{{ $f->description ?: 'No description provided' }}</div>
                             </td>
                             <td>
@@ -94,7 +110,10 @@
                                 <span class="badge bg-danger">{{ $f->submissions_count }} submissions</span>
                             </td>
                             <td class="small text-white-50">{{ $f->created_at->format('M d, Y') }}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                <a href="{{ route('backoffice.forms.edit', $f) }}" class="btn btn-outline-info btn-sm me-1">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit Form
+                                </a>
                                 <a href="{{ route('backoffice.forms.show', $f) }}" class="btn btn-outline-secondary btn-sm">
                                     <i class="bi bi-eye me-1"></i> View Submissions
                                 </a>

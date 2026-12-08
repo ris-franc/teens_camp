@@ -61,6 +61,18 @@ class NotificationController extends Controller
     public function markAsRead(Notification $notification)
     {
         $user = Auth::guard('web')->user() ?? Auth::guard('staff')->user();
+        if (!$user) {
+            abort(403, 'Unauthorized.');
+        }
+
+        $isOwner = $notification->user_id === $user->id
+            || $notification->target_role === 'all'
+            || $notification->target_role === $user->role
+            || ($user->isStaff() && $notification->target_role === 'staff');
+
+        if (!$isOwner) {
+            abort(403, 'Unauthorized notification access.');
+        }
 
         // Mark as read
         $notification->update(['is_read' => true]);

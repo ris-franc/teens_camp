@@ -27,6 +27,22 @@
                     </div>
                 </div>
 
+                @if($form->attachment_path)
+                    <div class="p-3 mb-4 rounded border border-info border-opacity-50 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3" style="background: rgba(6, 182, 212, 0.08);">
+                        <div>
+                            <div class="fw-bold text-info small text-uppercase mb-1">
+                                <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Downloadable Form Document
+                            </div>
+                            <div class="small text-white-50">
+                                Download <strong class="text-white">{{ $form->attachment_name ?: 'this document' }}</strong>, fill it out, and upload it back in the form below.
+                            </div>
+                        </div>
+                        <a href="{{ asset('storage/' . $form->attachment_path) }}" download="{{ $form->attachment_name ?: 'form-document' }}" target="_blank" class="btn btn-info text-dark fw-bold btn-sm text-nowrap">
+                            <i class="bi bi-download me-1"></i> Download File
+                        </a>
+                    </div>
+                @endif
+
                 @if($submission && $submission->status === 'returned')
                     <div class="alert alert-danger mb-4 border-0 p-3 rounded" style="background: rgba(239, 68, 68, 0.15); color: #FCA5A5;">
                         <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-octagon-fill me-1"></i> Form Returned for Revision</h6>

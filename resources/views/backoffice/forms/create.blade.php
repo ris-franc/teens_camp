@@ -14,7 +14,7 @@
         </a>
     </div>
 
-    <form action="{{ route('backoffice.forms.store') }}" method="POST">
+    <form action="{{ route('backoffice.forms.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="row g-4">
@@ -40,6 +40,14 @@
                             <option value="teen">Teens Only</option>
                             <option value="parent">Parents Only</option>
                         </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Downloadable Document (Optional)</label>
+                        <input type="file" class="form-control" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp">
+                        <div class="form-text small">
+                            Attach a PDF/Word form or consent sheet that parents &amp; teens can download, fill out, and upload back via a File Upload field.
+                        </div>
                     </div>
 
                     <div class="form-check p-3 border rounded bg-body-tertiary mb-3">
