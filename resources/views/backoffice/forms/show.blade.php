@@ -10,9 +10,17 @@
             <h3 class="fw-bold mb-1 text-white">{{ $form->title }}</h3>
             <p class="text-white-50 small mb-0">Audience: <strong class="text-white">{{ ucfirst($form->target_role) }}</strong> &bull; Total Submissions: <strong class="text-white">{{ $form->submissions->count() }}</strong></p>
         </div>
-        <a href="{{ route('backoffice.forms.index') }}" class="btn btn-outline-secondary btn-sm align-self-start align-self-sm-center">
-            <i class="bi bi-arrow-left me-1"></i> Back to Forms
-        </a>
+        <div class="d-flex flex-wrap gap-2 align-self-start align-self-sm-center">
+            <a href="{{ route('backoffice.forms.export.pdf', $form) }}" target="_blank" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-file-earmark-pdf-fill me-1"></i> Print / PDF
+            </a>
+            <a href="{{ route('backoffice.forms.export.excel', $form) }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Export Excel
+            </a>
+            <a href="{{ route('backoffice.forms.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Forms
+            </a>
+        </div>
     </div>
 
     <!-- Mobile Submissions Card List (< 768px) -->

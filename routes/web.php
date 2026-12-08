@@ -192,6 +192,8 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
                 Route::get('/create', [FormBuilderController::class, 'create'])->name('create');
                 Route::post('/', [FormBuilderController::class, 'store'])->name('store');
                 Route::get('/{form}', [FormBuilderController::class, 'show'])->name('show');
+                Route::get('/{form}/export/pdf', [FormBuilderController::class, 'exportPdf'])->name('export.pdf');
+                Route::get('/{form}/export/excel', [FormBuilderController::class, 'exportExcel'])->name('export.excel');
                 Route::get('/{form}/edit', [FormBuilderController::class, 'edit'])->name('edit');
                 Route::put('/{form}', [FormBuilderController::class, 'update'])->name('update');
                 Route::post('/submissions/{submission}/return', [FormBuilderController::class, 'returnSubmission'])->name('submissions.return');
