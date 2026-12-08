@@ -636,7 +636,7 @@ class RegistrationController extends Controller
         $receiptNumber = Receipt::generateReceiptNumber($isMpesa ? 'MPESA' : 'ADM');
         $reference = $request->filled('reference')
             ? strtoupper(trim($request->reference))
-            : ('ADM-' . strtoupper(substr(uniqid(), -6)));
+            : '';
 
         DB::transaction(function () use ($request, $registration, $season, $teen, $parent, $staff, $receiptNumber, $reference) {
             Payment::create([
@@ -722,8 +722,10 @@ class RegistrationController extends Controller
         if ($request->filled('payment_method')) {
             $updateData['payment_method'] = $request->payment_method;
         }
-        if ($request->filled('reference')) {
-            $updateData['reference'] = strtoupper(trim($request->reference));
+        if ($request->has('reference')) {
+            $updateData['reference'] = $request->filled('reference')
+                ? strtoupper(trim($request->reference))
+                : '';
         }
         if ($request->has('notes')) {
             $updateData['notes'] = $request->notes;

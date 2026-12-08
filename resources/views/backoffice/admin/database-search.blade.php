@@ -475,7 +475,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Reference / M-Pesa Code</label>
-                                <input type="text" name="reference" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="e.g. QHK78X9921 (auto if blank)">
+                                <input type="text" name="reference" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="e.g. QHK78X9921 (optional)">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold">Notes</label>

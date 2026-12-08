@@ -138,7 +138,11 @@
                             </td>
                             <td>
                                 <div class="small text-white">{{ $pay->payment_method }}</div>
-                                <span class="badge bg-dark border border-secondary font-monospace">{{ $pay->reference }}</span>
+                                @if($pay->reference)
+                                    <span class="badge bg-dark border border-secondary font-monospace">{{ $pay->reference }}</span>
+                                @else
+                                    <span class="small text-muted">—</span>
+                                @endif
                             </td>
                             <td>
                                 <span class="fw-bold text-success">KES {{ number_format($pay->amount, 2) }}</span>
@@ -183,7 +187,7 @@
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div>
                             <div class="fw-bold text-white">{{ $teen?->name ?? 'Camper' }}</div>
-                            <div class="small text-muted font-monospace">{{ $pay->receipt_number }} &bull; {{ $pay->reference }}</div>
+                            <div class="small text-muted font-monospace">{{ $pay->receipt_number }}@if($pay->reference) &bull; {{ $pay->reference }}@endif</div>
                         </div>
                         <span class="badge {{ $badgeClass }} text-uppercase">{{ $pay->status }}</span>
                     </div>
@@ -320,7 +324,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Reference / Code</label>
-                            <input type="text" name="reference" class="form-control bg-dark text-white border-secondary" placeholder="Auto if blank">
+                            <input type="text" name="reference" class="form-control bg-dark text-white border-secondary" placeholder="Optional reference code">
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold">Notes</label>

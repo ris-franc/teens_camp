@@ -305,7 +305,7 @@
                         </div>
                         <div class="col-6">
                             <label class="form-label small mb-1">Reference</label>
-                            <input type="text" name="reference" class="form-control form-control-sm" placeholder="Auto if blank">
+                            <input type="text" name="reference" class="form-control form-control-sm" placeholder="Optional reference code">
                         </div>
                         <div class="col-12 mt-2">
                             <button type="submit" class="btn btn-camp-red btn-sm w-100">
