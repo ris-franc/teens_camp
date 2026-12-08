@@ -226,5 +226,6 @@ Route::prefix('backoffice')->name('backoffice.')->group(function () {
 });
 
 // 4. Storage Media Fallback Route (Serves local public storage or redirects seamlessly to Supabase Storage)
+Route::get('/files/{path}', [LandingController::class, 'storageFallback'])->where('path', '.*')->name('files.serve');
 Route::get('/storage/{path}', [LandingController::class, 'storageFallback'])->where('path', '.*')->name('storage.fallback');
 

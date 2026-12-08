@@ -19,16 +19,9 @@ class SupabaseStorageService
         }
 
         $cleanPath = ltrim($path, '/');
-        $supabaseUrl = rtrim(config('services.supabase.url', 'https://mhrcuhiocqkpfljyddyo.supabase.co'), '/');
-        $bucket = config('services.supabase.bucket', 'camp-media');
 
-        // If running in local environment and local file exists, serve from local asset
-        if (app()->environment('local') && file_exists(public_path('storage/' . $cleanPath))) {
-            return asset('storage/' . $cleanPath);
-        }
-
-        // Return Supabase public CDN URL
-        return "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$cleanPath}";
+        // Serve through /files/{path} which checks local public disk first and falls back to Supabase Storage
+        return url('/files/' . $cleanPath);
     }
 
     /**
